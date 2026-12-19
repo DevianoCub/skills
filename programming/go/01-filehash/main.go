@@ -3,27 +3,34 @@ package main
 import (
 	"crypto/sha256"
 	"fmt"
+	"io"
 	"os"
 )
 
-func main() {
+func hashFunc() {
 
-	file, err := os.ReadFile("text.txt")
+	file, err := os.Open("text.txt")
+
 	if err != nil {
-		fmt.Println(err)
+		fmt.Fprintln(os.Stderr, err)
+		return
 	}
 
-	inFile := string(file)
+	defer file.Close()
 
-	//testString := "password"
+	hash := sha256.New()
 
-	//fmt.Println("plaintext is ", testString)
+	if _, err := io.Copy(hash, file); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return
+	}
 
-	bytedString := []byte(inFile)
+	sum := hash.Sum(nil)
 
-	hashit := sha256.Sum256(bytedString)
+	fmt.Printf("%x\n", string(sum))
 
-	fmt.Print("hash of plaintext is ")
-	fmt.Printf("%x\n", hashit)
+}
 
+func main() {
+	hashFunc()
 }
