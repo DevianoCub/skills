@@ -2,15 +2,31 @@ package main
 
 import (
 	"crypto/sha256"
+	"flag"
 	"fmt"
 	"io"
 	"os"
 )
 
+func flagPath() {
+
+	var firstFlag string
+
+	path := "."
+
+	flag.StringVar(&firstFlag, "pathx", path, "path flag testing")
+
+	flag.Parse()
+
+	fmt.Println("hello", firstFlag)
+
+}
+
 func hashFunc() {
 
-	file, err := os.Open("text.txt")
+	flagPath()
 
+	file, err := os.Open("text.txt")
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		return
