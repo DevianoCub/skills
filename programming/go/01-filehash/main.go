@@ -3,6 +3,7 @@ package main
 import (
 	"crypto/sha256"
 	"errors"
+	"flag"
 	"fmt"
 	"io"
 	"os"
@@ -30,7 +31,7 @@ func hashFunc(argum string) (string, error) {
 
 	sum := hash.Sum(nil)
 
-	stringForReturn := string(sum)
+	stringForReturn := fmt.Sprintf("%x", sum)
 
 	//fmt.Printf("%x\n", stringForReturn)
 
@@ -40,18 +41,25 @@ func hashFunc(argum string) (string, error) {
 
 func main() {
 
-	if len(os.Args) < 2 {
-		fmt.Println("error: select atleast 1 file ")
+	var workers int
+	flag.IntVar(&workers, "workers", 1, "number of concurrent workers")
+	flag.Parse()
+	fmt.Println("workers:", workers)
+
+	files := flag.Args()
+	if len(files) < 1 {
+		fmt.Fprintln(os.Stderr, "error: select at least 1 file")
 		os.Exit(1)
 	}
 
-	for i, arg := range os.Args[1:] {
+	for i, arg := range files {
 		fmt.Print(i+1, " file: ", arg, " | hash: ")
 		hash, err := hashFunc(arg)
 		if err != nil {
 			fmt.Fprintln(os.Stderr, err)
+			continue
 		}
-		fmt.Printf("%x\n", hash)
+		fmt.Printf("%s\n", hash)
 	}
 
 }
