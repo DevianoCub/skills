@@ -8,12 +8,12 @@ import (
 	"os"
 )
 
-func hashFunc() {
+func hashFunc(argum string) {
 
-	file, err := os.Open(os.Args[1])
+	file, err := os.Open(argum)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
-		os.Exit(1)
+		return
 	}
 
 	defer file.Close()
@@ -22,7 +22,7 @@ func hashFunc() {
 
 	if _, err := io.Copy(hash, file); err != nil {
 		fmt.Fprintln(os.Stderr, err)
-		os.Exit(1)
+		return
 	}
 
 	sum := hash.Sum(nil)
@@ -32,10 +32,16 @@ func hashFunc() {
 }
 
 func main() {
-	args := os.Args
-	for i, arg := range args {
-		fmt.Printf("Arg %d, value: '%s'\n", i, arg)
+
+	if len(os.Args) < 2 {
+		fmt.Println("error: select atleast 1 file ")
+		os.Exit(1)
 	}
 
-	hashFunc()
+	for i, arg := range os.Args[1:] {
+		fmt.Println(i+1, "file ", arg)
+
+		hashFunc(arg)
+
+	}
 }
