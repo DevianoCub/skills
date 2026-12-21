@@ -2,34 +2,18 @@ package main
 
 import (
 	"crypto/sha256"
-	"flag"
+	//"flag"
 	"fmt"
 	"io"
 	"os"
 )
 
-func flagPath() {
-
-	var firstFlag string
-
-	path := "."
-
-	flag.StringVar(&firstFlag, "pathx", path, "path flag testing")
-
-	flag.Parse()
-
-	fmt.Println("hello", firstFlag)
-
-}
-
 func hashFunc() {
 
-	flagPath()
-
-	file, err := os.Open("text.txt")
+	file, err := os.Open(os.Args[1])
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
-		return
+		os.Exit(1)
 	}
 
 	defer file.Close()
@@ -38,7 +22,7 @@ func hashFunc() {
 
 	if _, err := io.Copy(hash, file); err != nil {
 		fmt.Fprintln(os.Stderr, err)
-		return
+		os.Exit(1)
 	}
 
 	sum := hash.Sum(nil)
@@ -48,5 +32,10 @@ func hashFunc() {
 }
 
 func main() {
+	args := os.Args
+	for i, arg := range args {
+		fmt.Printf("Arg %d, value: '%s'\n", i, arg)
+	}
+
 	hashFunc()
 }
