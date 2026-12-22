@@ -9,7 +9,7 @@ import (
 	"os"
 )
 
-func hashFunc(argum string) (string, error) {
+func hashFunc(argum string) (result string, err error) {
 
 	file, err := os.Open(argum)
 	if err != nil {
